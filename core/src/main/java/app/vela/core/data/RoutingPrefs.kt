@@ -37,6 +37,10 @@ object RoutingPrefs {
      *  `ui/MotorbikeMode`; it only changes a DRIVE trip. */
     @Volatile var motorbike: Boolean = false
 
+    /** Motorbike mode: also offer a route that prefers small roads and alleys (hem), beside the
+     *  main routes. Mirrored from `ui/MotorbikeMode`; off by default. */
+    @Volatile var motorbikeSmallRoads: Boolean = false
+
     /** This drive's own choices from the step list's Drive options (issue #1121) while "Remember
      *  for next time" is off: null follows the saved toggle. [tripCameras] stands for the app's
      *  "Avoid cameras" switch, which the app reads. [clearTrip] ends them with the drive. */

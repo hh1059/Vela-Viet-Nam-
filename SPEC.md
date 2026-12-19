@@ -2724,6 +2724,21 @@ cannot switch it off. Choosing Drive or Motorbike while the other is on plans th
 (`MotorbikeMode.takeChange` in `setTravelMode`). The two pills share one planned time, so only the
 one that is on shows it.
 
+Three opt-in extras sit in Settings, Navigation, and only act while Motorbike is on:
+
+- Small roads (`motorbike_small_roads`, `RoutingPrefs.motorbikeSmallRoads`): `GoogleMapsDataSource.directions`
+  asks the open Valhalla router for a `motor_scooter` route with `use_primary` 0 in parallel
+  (`ValhallaRouter.motorbikeSmallRoads`) and adds it LAST, labelled "small roads", when it differs
+  from the first route by 100 m or more. Never for a reroute or a trip with stops; a route that
+  uses a highway is dropped. It has no live traffic.
+- Speed ceiling (`MotorbikeLimits`, `core/nav`): while Motorbike is on, the posted limit that the
+  badge shows and the speeding alert uses is the lower of the posted limit and 60 km/h (a motorbike),
+  or 40 km/h with "moped up to 50 cc" (`motorbike_moped_50cc`), after Circular 38/2024/TT-BGTVT.
+  The cap is applied where the limit enters the view state (`MapViewModel.updateSpeedLimit`, the
+  overlay limit), so every reader agrees.
+- Spoken notices (`motorbike_voice`, on by default): `NavController.maybeAnnounceMotorbike` says the
+  mode at the start of the drive, and the speeding alert names the motorbike limit.
+
 #### Drive options
 
 Under the stops row the step sheet carries `DriveOptions` (`ui/nav/DriveOptions.kt`, issue #1121;

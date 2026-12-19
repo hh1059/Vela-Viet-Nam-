@@ -428,12 +428,21 @@ internal class NavController(
             val named = if (route.provisional) host.nameIfNeeded(route).also { _state.update { s -> s.copy(activeRoute = it) } } else route
             // Google-style courtesy: warn once, card + voice, when this drive lands within an hour
             // of the host.destination's closing time (or after it).
+            maybeAnnounceMotorbike()
             maybeWarnClosingSoon(named)
             // START IMMEDIATELY. The traffic lights for the "pass the light, then turn" cue are
             // looked up after the drive has begun (lightCues, from the route observer): waiting
             // for them here once kept Start dead for up to 20 s.
             if (settingsPrefs.getBoolean("demo_drive", false)) startDemoDrive(named) else launchNav(named)
         }
+    }
+
+    /** Motorbike mode: say so at the start of the drive, and that the route keeps off highways (and
+     *  off the main roads when small roads are on). Spoken once; a muted drive gets the chime. */
+    private fun maybeAnnounceMotorbike() {
+        if (!app.vela.ui.MotorbikeMode.on.value || !app.vela.ui.MotorbikeMode.voice.value) return
+        val res = if (app.vela.ui.MotorbikeMode.smallRoads.value) R.string.nav_motorbike_start_small else R.string.nav_motorbike_start
+        alert(appContext.getString(res))
     }
 
     /** Warn at nav start when the trip reaches a place within an hour of its closing, or after it,
@@ -1598,8 +1607,12 @@ internal class NavController(
         val limit = st.speedLimitKmh ?: st.speedLimitOverlayKmh
         val speedKmh = st.mySpeed?.let { it.toDouble() * 3.6 }
         if (!speeding.update(speedKmh, limit, android.os.SystemClock.elapsedRealtime())) return
-        alert(appContext.getString(R.string.nav_speeding_alert))
-        app.vela.car.CarBridge.toast(appContext.getString(R.string.nav_speeding_alert))
+        val cap = limit?.toInt()
+        val msg = if (app.vela.ui.MotorbikeMode.on.value && app.vela.ui.MotorbikeMode.voice.value && cap != null)
+            appContext.getString(R.string.nav_speeding_alert_motorbike, cap)
+        else appContext.getString(R.string.nav_speeding_alert)
+        alert(msg)
+        app.vela.car.CarBridge.toast(msg)
         tripStore.note("K", "speeding alert: ${speedKmh?.toInt()} km/h, limit ${limit?.toInt()}")
     }
 

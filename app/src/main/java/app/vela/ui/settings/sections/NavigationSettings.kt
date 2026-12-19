@@ -515,6 +515,28 @@ internal fun NavigationSettingsScreen(vm: MapViewModel, onBack: () -> Unit) {
             onCheckedChange = { app.vela.ui.SpeedingAlert.set(context, it) },
             hint = stringResource(R.string.settings_speeding_alert_hint),
         )
+        // Motorbike mode extras: small roads and alleys, a moped's lower ceiling, spoken notices.
+        GroupDivider()
+        ToggleRow(
+            label = stringResource(R.string.settings_motorbike_small_roads),
+            checked = app.vela.ui.MotorbikeMode.smallRoads.value,
+            onCheckedChange = { app.vela.ui.MotorbikeMode.setSmallRoads(context, it) },
+            hint = stringResource(R.string.settings_motorbike_small_roads_hint),
+        )
+        GroupDivider()
+        ToggleRow(
+            label = stringResource(R.string.settings_motorbike_moped),
+            checked = app.vela.ui.MotorbikeMode.moped.value,
+            onCheckedChange = { app.vela.ui.MotorbikeMode.setMoped(context, it) },
+            hint = stringResource(R.string.settings_motorbike_moped_hint),
+        )
+        GroupDivider()
+        ToggleRow(
+            label = stringResource(R.string.settings_motorbike_voice),
+            checked = app.vela.ui.MotorbikeMode.voice.value,
+            onCheckedChange = { app.vela.ui.MotorbikeMode.setVoice(context, it) },
+            hint = stringResource(R.string.settings_motorbike_voice_hint),
+        )
         // Warning before the posted limit ahead drops sharply (issue #857): off by default, with
         // the size of drop and the voice nested under it. The logic is in :core LimitDrops.
         GroupDivider()

@@ -1007,7 +1007,15 @@ class GoogleMapsDataSource @Inject constructor(
         if (!app.vela.core.data.LowDataMode.enabled) kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
             runCatching { app.vela.core.data.naming.RoadNameTiles.roadsAlong(listOf(destination)) }
         }
-        val routes = directionsPlain(origin, destination, mode, waypoints, avoidTolls, avoidHw, avoidFerries, urgent, departBearingDeg, budgetMs, behind, turnRound)
+        // Motorbike mode with small roads on: a route that prefers alleys is asked for beside the
+        // others, in parallel, and added only when it differs. Never for a reroute or a trip with stops.
+        val smallRoads = if (!urgent && waypoints.isEmpty() && app.vela.core.data.RoutingPrefs.motorbike && app.vela.core.data.RoutingPrefs.motorbikeSmallRoads)
+            kotlinx.coroutines.CoroutineScope(Dispatchers.IO).async { runCatching { ValhallaRouter.motorbikeSmallRoads(http, listOf(origin, destination)) }.getOrNull() }
+        else null
+        val routes = withSmallRoads(
+            directionsPlain(origin, destination, mode, waypoints, avoidTolls, avoidHw, avoidFerries, urgent, departBearingDeg, budgetMs, behind, turnRound),
+            smallRoads,
+        )
         // Off the caller's thread (the view model calls from Main): the tiles' protobuf is
         // decoded here. Every route at once, so a tile host that does not answer costs one wait.
         return io { coroutineScope { routes.map { r -> async { app.vela.core.nav.Heading.bareDeparture(withLotTurn(onLine(r), urgent)) } }.awaitAll() } }.also { rs ->
@@ -1015,6 +1023,16 @@ class GoogleMapsDataSource @Inject constructor(
                 android.util.Log.i("VelaDirections", "ends: ${rs.joinToString { "${it.source} ${it.polyline.lastOrNull()?.distanceTo(destination)?.toInt()} m" }} from the pin")
             }
         }
+    }
+
+    /** [routes] with the motorbike small-roads route added last, when it came back in time and is not
+     *  the same trip as the first route. */
+    private suspend fun withSmallRoads(routes: List<Route>, small: kotlinx.coroutines.Deferred<Route?>?): List<Route> {
+        val extra = small?.let { kotlinx.coroutines.withTimeoutOrNull(2_500L) { it.await() } } ?: return routes
+        val main = routes.firstOrNull() ?: return routes
+        if (routes.size >= 4 || kotlin.math.abs(extra.distanceMeters - main.distanceMeters) < 100.0) return routes
+        val label = if (java.util.Locale.getDefault().language == "vi") "đường nhỏ" else "small roads"
+        return routes + extra.copy(summary = label)
     }
 
     /** The routers' answers for one fetch as trip lines ([app.vela.core.diag.TripLines]): a `K`

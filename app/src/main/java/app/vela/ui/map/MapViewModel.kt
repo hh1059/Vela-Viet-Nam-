@@ -1517,7 +1517,7 @@ class MapViewModel @Inject constructor(
         if (limitJob?.isActive == true) return
         lastLimitLoc = here
         limitJob = viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-            val kmh = runCatching { routeEngine.currentRoadLimit(here.lat, here.lng) }.getOrNull()
+            val kmh = app.vela.ui.MotorbikeMode.limitFor(runCatching { routeEngine.currentRoadLimit(here.lat, here.lng) }.getOrNull())
             coroutineContext.ensureActive() // canceled mid-snap by clearSpeedLimit (stopNav/replay teardown)?
                                             // throw rather than resurrect the badge the teardown just cleared (audit 2026-07-06)
             if (kmh != null) {
@@ -8305,7 +8305,7 @@ class MapViewModel @Inject constructor(
 
     private fun modeEtaKeyOf(origin: LatLng, dest: LatLng, stops: List<LatLng>, avoidTolls: Boolean, avoidHighways: Boolean, avoidFerries: Boolean, timeMode: Int, timeEpochSec: Long?): String {
         val pts = (listOf(origin) + stops + dest).joinToString(";") { "%.5f,%.5f".format(java.util.Locale.US, it.lat, it.lng) }
-        return "$pts|$avoidTolls|$avoidHighways|$avoidFerries|${app.vela.core.data.RoutingPrefs.motorbike}|$timeMode|$timeEpochSec|${System.currentTimeMillis() / 300_000L}"
+        return "$pts|$avoidTolls|$avoidHighways|$avoidFerries|${app.vela.core.data.RoutingPrefs.motorbike}|${app.vela.core.data.RoutingPrefs.motorbikeSmallRoads}|$timeMode|$timeEpochSec|${System.currentTimeMillis() / 300_000L}"
     }
 
     /** Google's transit summary says "21 hr 6 min" where formatDuration says "21 h 6 min"; the chips
@@ -11253,7 +11253,7 @@ class MapViewModel @Inject constructor(
             )
         }
         lastOverlayLimitHitLoc = resolved.hitLoc
-        val effectiveKmh = resolved.kmh
+        val effectiveKmh = app.vela.ui.MotorbikeMode.limitFor(resolved.kmh)
         if (effectiveKmh != before.speedLimitOverlayKmh) {
             android.util.Log.i("VelaSpeedB", "overlay maxspeed=$effectiveKmh km/h (offline=${before.speedLimitKmh})")
             _state.update { it.copy(speedLimitOverlayKmh = effectiveKmh) }

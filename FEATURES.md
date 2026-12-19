@@ -150,6 +150,8 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 - Directions by car, motorbike, foot, bike or transit, from where you are or any start you pick.
 - A Motorbike pill next to Drive plans the Drive trip for a motorbike: same Google route and live
   traffic, but always without highways, because motorbikes are not allowed on expressways in Vietnam.
+  Optional extras in Settings: a route that prefers small roads and alleys, a 60 km/h motorbike
+  (40 km/h moped) ceiling on the speed-limit badge and speeding alert, and spoken motorbike notices.
   Reroutes keep it. The pill is remembered for the next trip.
 - A drive follows Google's route, which knows traffic and closures, with or without stops. Street
   names, lanes and exits come from open data. With Google off the route comes from open routers,

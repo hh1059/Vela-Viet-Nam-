@@ -1617,6 +1617,15 @@
     <string name="settings_speeding_alert">Speeding alert</string>
     <string name="settings_speeding_alert_hint">Says \"You\'re over the speed limit\" once you have been over the posted limit for a few seconds, and again after you slow down and creep back over it. Only where a posted limit is known, the one the speed badge shows. Off unless you turn it on.</string>
     <string name="nav_speeding_alert">You\'re over the speed limit</string>
+    <string name="nav_speeding_alert_motorbike">You\'re over the motorbike speed limit, %1$d kilometers per hour</string>
+    <string name="nav_motorbike_start">Motorbike mode. The route keeps off highways.</string>
+    <string name="nav_motorbike_start_small">Motorbike mode. The route keeps off highways and prefers small roads.</string>
+    <string name="settings_motorbike_small_roads">Motorbike: offer a small-roads route</string>
+    <string name="settings_motorbike_small_roads_hint">In Motorbike mode, adds a route that prefers small roads and alleys beside the main routes, when it differs. It has no live traffic. Off unless you turn it on.</string>
+    <string name="settings_motorbike_moped">Motorbike: moped up to 50 cc</string>
+    <string name="settings_motorbike_moped_hint">Caps the speed limit shown and spoken at 40 km/h, a moped\'s ceiling. Off, the cap is 60 km/h, a motorbike\'s.</string>
+    <string name="settings_motorbike_voice">Motorbike: spoken notices</string>
+    <string name="settings_motorbike_voice_hint">Says the mode at the start of a drive, and the motorbike limit in the speeding alert. Only in Motorbike mode.</string>
     <string name="settings_limit_drop_alert">Warn before the speed limit drops</string>
     <string name="settings_limit_drop_alert_hint">Shows a card before the posted limit on your route drops sharply, up to a kilometer ahead at highway speed, and marks it on the road ahead bar. Once per drop, and not when you are already slow enough.</string>
     <string name="settings_limit_drop_min">Warn for a drop of at least</string>

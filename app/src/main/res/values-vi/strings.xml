@@ -1531,6 +1531,15 @@
     <string name="settings_speeding_alert">Cảnh báo quá tốc độ</string>
     <string name="settings_speeding_alert_hint">Đọc \"Bạn đang chạy quá tốc độ cho phép\" khi bạn vượt giới hạn đã đăng trong vài giây, và đọc lại sau khi bạn giảm tốc rồi lại vượt. Chỉ ở nơi biết giới hạn đã đăng, giống huy hiệu tốc độ hiển thị. Tắt trừ khi bạn bật.</string>
     <string name="nav_speeding_alert">Bạn đang chạy quá tốc độ cho phép</string>
+    <string name="nav_speeding_alert_motorbike">Bạn đang chạy quá tốc độ xe máy, tối đa %1$d ki lô mét một giờ</string>
+    <string name="nav_motorbike_start">Chế độ xe máy. Lộ trình tránh đường cao tốc.</string>
+    <string name="nav_motorbike_start_small">Chế độ xe máy. Lộ trình tránh đường cao tốc và ưu tiên đường nhỏ.</string>
+    <string name="settings_motorbike_small_roads">Xe máy: gợi ý lộ trình đường nhỏ</string>
+    <string name="settings_motorbike_small_roads_hint">Ở chế độ Xe máy, thêm một lộ trình ưu tiên đường nhỏ và hẻm bên cạnh các lộ trình chính, khi nó khác. Không có giao thông trực tiếp. Tắt trừ khi bạn bật.</string>
+    <string name="settings_motorbike_moped">Xe máy: xe gắn máy đến 50 cc</string>
+    <string name="settings_motorbike_moped_hint">Giới hạn tốc độ hiển thị và đọc ở 40 km/h, mức tối đa của xe gắn máy. Tắt thì giới hạn là 60 km/h, mức của xe mô tô.</string>
+    <string name="settings_motorbike_voice">Xe máy: thông báo bằng giọng nói</string>
+    <string name="settings_motorbike_voice_hint">Đọc chế độ xe máy khi bắt đầu lộ trình, và đọc giới hạn xe máy trong cảnh báo quá tốc độ. Chỉ ở chế độ Xe máy.</string>
     <string name="settings_limit_drop_alert">Cảnh báo trước khi giới hạn tốc độ giảm</string>
     <string name="settings_limit_drop_alert_hint">Hiển thị một thẻ trước khi giới hạn tốc độ trên lộ trình giảm mạnh, tối đa một ki-lô-mét phía trước ở tốc độ đường cao tốc, và đánh dấu trên thanh đường phía trước. Mỗi lần giảm một lần, và không báo khi bạn đã đủ chậm.</string>
     <string name="settings_limit_drop_min">Cảnh báo khi giảm ít nhất</string>

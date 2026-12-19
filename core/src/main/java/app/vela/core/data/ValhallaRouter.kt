@@ -137,6 +137,43 @@ object ValhallaRouter {
         return runCatching { parse(text, null, car = true).firstOrNull() }.getOrNull()
     }
 
+    /**
+     * A route for a motorbike that prefers small roads and alleys: the service's `motor_scooter`
+     * costing with `use_primary` at its lowest, so it takes residential and service streets over
+     * the main roads when the detour is modest. Null on any failure, and null when the route still
+     * uses a highway (a motorbike may not ride one). One try inside [timeoutMs].
+     */
+    fun motorbikeSmallRoads(http: OkHttpClient, points: List<LatLng>, timeoutMs: Long = 3_000): Route? {
+        if (points.size < 2) return null
+        val req = Request.Builder()
+            .url(at("route"))
+            .header("User-Agent", VelaConfig.VELA_UA)
+            .post(motorbikeSmallRoadsBody(points).toRequestBody("application/json; charset=utf-8".toMediaType()))
+            .build()
+        val client = http.newBuilder().callTimeout(timeoutMs, java.util.concurrent.TimeUnit.MILLISECONDS).build()
+        val text = runCatching {
+            client.newCall(req).execute().use { resp -> if (resp.isSuccessful) resp.body?.string() else null }
+        }.getOrNull() ?: return null
+        if (usesAvoided(text, false, true, false)) return null
+        return runCatching { parse(text, null, car = true).firstOrNull() }.getOrNull()
+    }
+
+    /** The request [motorbikeSmallRoads] posts. */
+    internal fun motorbikeSmallRoadsBody(points: List<LatLng>): String =
+        buildJsonObject {
+            putJsonArray("locations") {
+                points.forEach { p -> add(buildJsonObject { put("lat", p.lat); put("lon", p.lng) }) }
+            }
+            put("costing", "motor_scooter")
+            putJsonObject("costing_options") {
+                putJsonObject("motor_scooter") {
+                    put("use_primary", 0.0)
+                    put("top_speed", 60)
+                }
+            }
+            put("units", "kilometers")
+        }.toString()
+
     /** `use_highways` 0 and the like are a preference, the strongest the service has: it still
      *  takes a highway, toll or ferry when nothing else reaches. The trip summary's `has_*` flags
      *  say whether it did. No summary counts as used. */
