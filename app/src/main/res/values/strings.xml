@@ -590,6 +590,7 @@
     <string name="place_mode_transit">Transit</string>
     <string name="place_mode_walk">Walk</string>
     <string name="place_mode_bike">Bike</string>
+    <string name="place_mode_motorbike">Motorbike</string>
     <string name="place_finding_route">Finding the best route…</string>
     <string name="place_start">Start</string>
     <string name="place_steps">Steps</string>

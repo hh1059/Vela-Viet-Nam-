@@ -629,6 +629,8 @@ internal fun RoundAction(icon: androidx.compose.ui.graphics.vector.ImageVector, 
 }
 
 
+private data class ModeTab(val mode: TravelMode, val motorbike: Boolean, val label: Int, val icon: androidx.compose.ui.graphics.vector.ImageVector)
+
 /** Mode tabs: glyph + time, the selected one in the accent with an underline. In landscape they
  *  share the header row with the round actions, which is the only way the card fits the column. */
 @Composable
@@ -642,19 +644,27 @@ internal fun ModeTabs(
     firstFocus: androidx.compose.ui.focus.FocusRequester? = null,
 ) {
     Row(modifier.horizontalScroll(rememberScrollState()).padding(start = 8.dp)) {
+        val motoCtx = androidx.compose.ui.platform.LocalContext.current
+        val moto = app.vela.ui.MotorbikeMode.on.value
         listOf(
-            Triple(TravelMode.DRIVE, R.string.place_mode_drive, Sym.DirectionsCar),
-            Triple(TravelMode.TRANSIT, R.string.place_mode_transit, Sym.DirectionsBus),
-            Triple(TravelMode.WALK, R.string.place_mode_walk, Sym.DirectionsWalk),
-            Triple(TravelMode.BICYCLE, R.string.place_mode_bike, Sym.DirectionsBike),
-        ).forEach { (mode, label, icon) ->
-            val sel = mode == currentMode
+            ModeTab(TravelMode.DRIVE, false, R.string.place_mode_drive, Sym.DirectionsCar),
+            ModeTab(TravelMode.DRIVE, true, R.string.place_mode_motorbike, app.vela.ui.icons.MotorbikeIcon.TwoWheeler),
+            ModeTab(TravelMode.TRANSIT, false, R.string.place_mode_transit, Sym.DirectionsBus),
+            ModeTab(TravelMode.WALK, false, R.string.place_mode_walk, Sym.DirectionsWalk),
+            ModeTab(TravelMode.BICYCLE, false, R.string.place_mode_bike, Sym.DirectionsBike),
+        ).forEach { (mode, isMoto, label, icon) ->
+            val sel = mode == currentMode && (mode != TravelMode.DRIVE || isMoto == moto)
+            // Drive and Motorbike share one planned time: only the one that is on shows it.
+            val etaText = if (mode == TravelMode.DRIVE && isMoto != moto) null else modeEtas[mode]
             val tint = if (sel) MaterialTheme.colorScheme.primary else ink
             Column(
-                (if (mode == TravelMode.DRIVE && firstFocus != null) Modifier.focusRequester(firstFocus) else Modifier)
+                (if (mode == TravelMode.DRIVE && !isMoto && firstFocus != null) Modifier.focusRequester(firstFocus) else Modifier)
                     .clip(RoundedCornerShape(8.dp))
                     .dpadHighlight(RoundedCornerShape(8.dp))
-                    .clickable { onModeSelected(mode) }
+                    .clickable {
+                        if (mode == TravelMode.DRIVE) app.vela.ui.MotorbikeMode.set(motoCtx, isMoto)
+                        onModeSelected(mode)
+                    }
                     .padding(horizontal = 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -662,7 +672,7 @@ internal fun ModeTabs(
                     Icon(icon, contentDescription = stringResource(label), tint = tint, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        modeEtas[mode] ?: stringResource(label),
+                        etaText ?: stringResource(label),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal,
                         color = tint,

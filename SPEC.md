@@ -2712,6 +2712,18 @@ time for the legs up to it (`NavEngine.legSecondsTo`), or, on a route with no le
 trip's time less the time beyond the stop's mark (`secondsBeyond`). A stop added during the
 drive is checked on the replanned route, waited for up to 20 s.
 
+#### Motorbike mode
+
+Motorbike is a pill beside Drive in the mode pills (`PlaceSheet`) and the mode tabs (`ModeTabs`). It
+is not a fifth `TravelMode`: the trip stays `DRIVE`, with Google's route, live traffic, lanes and
+reroutes, and `MotorbikeMode` (`ui/MotorbikeMode.kt`, pref `motorbike_mode`, off by default) mirrors
+into `RoutingPrefs.motorbike`. With it on, `RoutingPrefs.avoidHighwaysNow` is always true, and
+`GoogleMapsDataSource.directions`, `driveEta` and `nameRoute` add the highway avoid to a `DRIVE`
+request, so a reroute, a recheck and the Drive chip's time all agree. A drive's own Highways choice
+cannot switch it off. Choosing Drive or Motorbike while the other is on plans the trip again
+(`MotorbikeMode.takeChange` in `setTravelMode`). The two pills share one planned time, so only the
+one that is on shows it.
+
 #### Drive options
 
 Under the stops row the step sheet carries `DriveOptions` (`ui/nav/DriveOptions.kt`, issue #1121;

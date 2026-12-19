@@ -573,6 +573,7 @@
     <string name="place_mode_transit">Phương tiện công cộng</string>
     <string name="place_mode_walk">Đi bộ</string>
     <string name="place_mode_bike">Xe đạp</string>
+    <string name="place_mode_motorbike">Xe máy</string>
     <string name="place_finding_route">Đang tìm lộ trình tốt nhất…</string>
     <string name="place_start">Bắt đầu</string>
     <string name="place_steps">Các bước</string>

@@ -1837,23 +1837,30 @@ fun DirectionsPanel(
                 Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                val motoCtx = androidx.compose.ui.platform.LocalContext.current
+                val moto = app.vela.ui.MotorbikeMode.on.value
                 listOf(
-                    Triple(TravelMode.DRIVE, stringResource(R.string.place_mode_drive), Sym.DirectionsCar),
-                    Triple(TravelMode.TRANSIT, stringResource(R.string.place_mode_transit), Sym.DirectionsBus),
-                    Triple(TravelMode.WALK, stringResource(R.string.place_mode_walk), Sym.DirectionsWalk),
-                    Triple(TravelMode.BICYCLE, stringResource(R.string.place_mode_bike), Sym.DirectionsBike),
-                ).forEach { (mode, label, icon) ->
+                    ModePill(TravelMode.DRIVE, false, stringResource(R.string.place_mode_drive), Sym.DirectionsCar),
+                    ModePill(TravelMode.DRIVE, true, stringResource(R.string.place_mode_motorbike), app.vela.ui.icons.MotorbikeIcon.TwoWheeler),
+                    ModePill(TravelMode.TRANSIT, false, stringResource(R.string.place_mode_transit), Sym.DirectionsBus),
+                    ModePill(TravelMode.WALK, false, stringResource(R.string.place_mode_walk), Sym.DirectionsWalk),
+                    ModePill(TravelMode.BICYCLE, false, stringResource(R.string.place_mode_bike), Sym.DirectionsBike),
+                ).forEach { (mode, isMoto, label, icon) ->
                     // Google-style mode pills: stadium shape + a mode glyph, not bare squarish chips.
                     // Once a mode's time is known the chip shows THAT ("25 min") and the glyph says
                     // which mode, as Google's do; the mode name stays as the accessibility name.
-                    val eta = modeEtas[mode]
+                    // Drive and Motorbike share one planned time: only the one that is on shows it.
+                    val eta = if (mode == TravelMode.DRIVE && isMoto != moto) null else modeEtas[mode]
                     FilterChip(
-                        selected = currentMode == mode,
-                        onClick = { onModeSelected(mode) },
+                        selected = currentMode == mode && (mode != TravelMode.DRIVE || isMoto == moto),
+                        onClick = {
+                            if (mode == TravelMode.DRIVE) app.vela.ui.MotorbikeMode.set(motoCtx, isMoto)
+                            onModeSelected(mode)
+                        },
                         label = { Text(eta ?: label) },
                         leadingIcon = { Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp)) },
                         shape = androidx.compose.foundation.shape.CircleShape,
-                        modifier = (if (mode == TravelMode.DRIVE) Modifier.focusRequester(dirAutoFocus) else Modifier)
+                        modifier = (if (mode == TravelMode.DRIVE && !isMoto) Modifier.focusRequester(dirAutoFocus) else Modifier)
                             .semantics { contentDescription = if (eta != null) "$label, $eta" else label },
                     )
                 }
@@ -4891,6 +4898,9 @@ internal fun attributeHighlights(about: List<AboutSection>): List<String> {
         .distinct()
         .take(6)
 }
+
+/** One mode pill. Motorbike is a Drive trip planned for a motorbike ([app.vela.ui.MotorbikeMode]). */
+private data class ModePill(val mode: TravelMode, val motorbike: Boolean, val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector)
 
 private data class HolidayHours(val label: String, val whenLabel: String, val hours: String, val daysAway: Int)
 

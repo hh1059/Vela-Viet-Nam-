@@ -977,6 +977,11 @@ class GoogleMapsDataSource @Inject constructor(
         runCatching { getBytes(url) }.getOrNull()
     }
 
+    /** [requested], or on when this is a Drive trip planned in Motorbike mode: motorbikes are not
+     *  allowed on Vietnam's expressways ([app.vela.core.data.RoutingPrefs.motorbike]). */
+    private fun motorbikeAvoid(mode: TravelMode, requested: Boolean): Boolean =
+        requested || (mode == TravelMode.DRIVE && app.vela.core.data.RoutingPrefs.motorbike)
+
     override suspend fun directions(
         origin: LatLng,
         destination: LatLng,
@@ -991,17 +996,18 @@ class GoogleMapsDataSource @Inject constructor(
         behind: List<LatLng>,
         turnRound: app.vela.core.data.TurnRoundVerdict?,
     ): List<Route> {
+        val avoidHw = motorbikeAvoid(mode, avoidHighways)
         // A GPX track being ridden answers bicycle trips to its end, reroutes included (TrackRide).
         if (mode == TravelMode.BICYCLE) app.vela.core.data.TrackRide.routeFor(http, destination, waypoints)?.let { return it }
         // A departure that names no road says which way to set off ("Head west"), on foot above all.
-        if (mode != TravelMode.DRIVE) return directionsPlain(origin, destination, mode, waypoints, avoidTolls, avoidHighways, avoidFerries, urgent, departBearingDeg, budgetMs)
+        if (mode != TravelMode.DRIVE) return directionsPlain(origin, destination, mode, waypoints, avoidTolls, avoidHw, avoidFerries, urgent, departBearingDeg, budgetMs)
             .map(app.vela.core.nav.Heading::bareDeparture)
         // The map's roads round the destination are asked for while the routes are fetched, so
         // the word on the last turn (withLotTurn) is a read from memory by the time they are built.
         if (!app.vela.core.data.LowDataMode.enabled) kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
             runCatching { app.vela.core.data.naming.RoadNameTiles.roadsAlong(listOf(destination)) }
         }
-        val routes = directionsPlain(origin, destination, mode, waypoints, avoidTolls, avoidHighways, avoidFerries, urgent, departBearingDeg, budgetMs, behind, turnRound)
+        val routes = directionsPlain(origin, destination, mode, waypoints, avoidTolls, avoidHw, avoidFerries, urgent, departBearingDeg, budgetMs, behind, turnRound)
         // Off the caller's thread (the view model calls from Main): the tiles' protobuf is
         // decoded here. Every route at once, so a tile host that does not answer costs one wait.
         return io { coroutineScope { routes.map { r -> async { app.vela.core.nav.Heading.bareDeparture(withLotTurn(onLine(r), urgent)) } }.awaitAll() } }.also { rs ->
@@ -2599,14 +2605,15 @@ class GoogleMapsDataSource @Inject constructor(
         origin: LatLng, destination: LatLng, waypoints: List<LatLng>,
         avoidTolls: Boolean, avoidHighways: Boolean, avoidFerries: Boolean,
     ): Double? {
+        val avoidHw = motorbikeAvoid(TravelMode.DRIVE, avoidHighways)
         val google = io {
             runCatching {
-                googleDirectionsRetried(origin, destination, TravelMode.DRIVE, DirectionsDials.tries(false, calibration.current()), avoidTolls, avoidHighways, avoidFerries, waypoints)
+                googleDirectionsRetried(origin, destination, TravelMode.DRIVE, DirectionsDials.tries(false, calibration.current()), avoidTolls, avoidHw, avoidFerries, waypoints)
             }.getOrDefault(emptyList())
         }.filter { waypoints.isEmpty() || (it.polyline.size >= 5 && RouteGeometry.stopsOnLine(it.polyline, waypoints)) }
         google.minOfOrNull { it.durationInTrafficSeconds ?: it.durationSeconds }?.let { return it }
         return directions(
-            origin, destination, TravelMode.DRIVE, waypoints, avoidTolls, avoidHighways, avoidFerries,
+            origin, destination, TravelMode.DRIVE, waypoints, avoidTolls, avoidHw, avoidFerries,
             urgent = false, departBearingDeg = null, budgetMs = null, behind = emptyList(), turnRound = null,
         ).minOfOrNull { it.durationInTrafficSeconds ?: it.durationSeconds }
     }
@@ -2616,7 +2623,7 @@ class GoogleMapsDataSource @Inject constructor(
      *  its turns named from the map tiles (LineNamer), else the open router snapped through it,
      *  else Google's abbreviated steps so nav still works. */
     override suspend fun nameRoute(route: Route, origin: LatLng, destination: LatLng, mode: TravelMode, avoidTolls: Boolean, avoidHighways: Boolean, avoidFerries: Boolean, departBearingDeg: Double?, urgent: Boolean): Route {
-        val named = nameRoutePlain(route, origin, destination, mode, avoidTolls, avoidHighways, avoidFerries, departBearingDeg, urgent)
+        val named = nameRoutePlain(route, origin, destination, mode, avoidTolls, motorbikeAvoid(mode, avoidHighways), avoidFerries, departBearingDeg, urgent)
         return if (mode == TravelMode.DRIVE) io { withLotTurn(onLine(named), urgent) } else named
     }
 

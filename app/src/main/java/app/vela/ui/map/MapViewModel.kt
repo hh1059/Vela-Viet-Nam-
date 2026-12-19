@@ -7436,7 +7436,9 @@ class MapViewModel @Inject constructor(
     }
 
     fun setTravelMode(mode: TravelMode) {
-        if (_state.value.travelMode == mode) return
+        // Switching between Drive and Motorbike keeps the mode at DRIVE; the trip is planned again.
+        val vehicleChanged = app.vela.ui.MotorbikeMode.takeChange() && mode == TravelMode.DRIVE
+        if (_state.value.travelMode == mode && !vehicleChanged) return
         // Sticky: the pick becomes the default for the NEXT directions session too (a cyclist
         // shouldn't re-tap Bike every trip; Google remembers the same way). No Settings row -
         // the habit IS the setting (user 2026-07-11).
@@ -8303,7 +8305,7 @@ class MapViewModel @Inject constructor(
 
     private fun modeEtaKeyOf(origin: LatLng, dest: LatLng, stops: List<LatLng>, avoidTolls: Boolean, avoidHighways: Boolean, avoidFerries: Boolean, timeMode: Int, timeEpochSec: Long?): String {
         val pts = (listOf(origin) + stops + dest).joinToString(";") { "%.5f,%.5f".format(java.util.Locale.US, it.lat, it.lng) }
-        return "$pts|$avoidTolls|$avoidHighways|$avoidFerries|$timeMode|$timeEpochSec|${System.currentTimeMillis() / 300_000L}"
+        return "$pts|$avoidTolls|$avoidHighways|$avoidFerries|${app.vela.core.data.RoutingPrefs.motorbike}|$timeMode|$timeEpochSec|${System.currentTimeMillis() / 300_000L}"
     }
 
     /** Google's transit summary says "21 hr 6 min" where formatDuration says "21 h 6 min"; the chips

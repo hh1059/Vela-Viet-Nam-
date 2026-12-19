@@ -32,6 +32,11 @@ object RoutingPrefs {
     @Volatile var avoidHighways: Boolean = false
     @Volatile var avoidFerries: Boolean = false
 
+    /** Motorbike mode: a Drive trip planned for a motorbike. Motorbikes are not allowed on Vietnam's
+     *  expressways, so the trip always avoids highways, whatever the saved toggle says. Mirrored from
+     *  `ui/MotorbikeMode`; it only changes a DRIVE trip. */
+    @Volatile var motorbike: Boolean = false
+
     /** This drive's own choices from the step list's Drive options (issue #1121) while "Remember
      *  for next time" is off: null follows the saved toggle. [tripCameras] stands for the app's
      *  "Avoid cameras" switch, which the app reads. [clearTrip] ends them with the drive. */
@@ -43,7 +48,7 @@ object RoutingPrefs {
     /** What a fetch for the current drive uses: this drive's choice, else the saved toggle or
      *  "Avoid tolls this trip". */
     val avoidTollsNow: Boolean get() = tripTolls ?: (avoidTolls || tripAvoidTolls)
-    val avoidHighwaysNow: Boolean get() = tripHighways ?: avoidHighways
+    val avoidHighwaysNow: Boolean get() = (tripHighways ?: avoidHighways) || motorbike
     val avoidFerriesNow: Boolean get() = tripFerries ?: avoidFerries
 
     /** The drive ended: its own avoid choices go with it. */
