@@ -223,6 +223,21 @@ jobs:
         with:
           subject-path: app/build/outputs/apk/release/*.apk
 
+      - name: Release this build on the fork
+        # A plain GitHub release of this repository for every build of main (a push or a manual
+        # run), with the signed APK(s) attached, so the file installs from the Releases page
+        # instead of a zipped workflow artifact. The tag is hh-<run number>: not a v0.* tag, so
+        # the upstream release scripts never read it. Uses the workflow token (contents: write).
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="hh-${{ github.run_number }}"
+          SUBJ="$(git log -1 --no-merges --pretty=%s)"
+          printf '%s\n\nversionName: %s\nversionCode: %s\ncommit: %s\n' "$SUBJ" "${{ steps.ver.outputs.name }}" "${{ steps.ver.outputs.code }}" "$GITHUB_SHA" > "$RUNNER_TEMP/fork-notes.md"
+          gh release create "$TAG" app/build/outputs/apk/release/*.apk \
+            --target "$GITHUB_SHA" --title "Vela VN $TAG" --notes-file "$RUNNER_TEMP/fork-notes.md" --latest
+
       - name: Stage the canary build
         # The canary CHANNEL: every push to the canary branch puts its APKs on the one fixed-tag
         # `canary` release in the canary repository (and, until the move is done, on the one here).
@@ -342,8 +357,8 @@ jobs:
           RELEASE_REPOS_TOKEN: ${{ secrets.RELEASE_REPOS_TOKEN }}
         run: |
           if [ -z "$RELEASE_REPOS_TOKEN" ]; then
-            echo "::error::The secret RELEASE_REPOS_TOKEN is not set. The canary build is published to the canary repository with it."
-            exit 1
+            echo "RELEASE_REPOS_TOKEN is not set (a fork): no canary build is published to the canary repository."
+            exit 0
           fi
           tip="$(git ls-remote origin refs/heads/canary 2>/dev/null | cut -f1)"
           if [ -n "$tip" ] && [ "$tip" != "$GITHUB_SHA" ]; then
@@ -369,8 +384,8 @@ jobs:
           FORCE: ${{ github.event.inputs.force || 'false' }}
         run: |
           if [ -z "$RELEASE_REPOS_TOKEN" ]; then
-            echo "::error::The secret RELEASE_REPOS_TOKEN is not set. Nightlies are published to the nightly repository with it."
-            exit 1
+            echo "RELEASE_REPOS_TOKEN is not set (a fork): no nightly is published to the nightly repository."
+            exit 0
           fi
           # The newest nightly and the commit here it was built from: the tags in the nightly
           # repository point at its own commit, so the commit is the `commit:` line of the notes.
