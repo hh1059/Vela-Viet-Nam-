@@ -53,6 +53,15 @@ import kotlinx.coroutines.withContext
 internal fun VoiceSettingsScreen(vm: MapViewModel, onBack: () -> Unit, openLibrary: Boolean = false) {
     val state by vm.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    // Open the Google speech engine's Play Store page (the market:// link, else the web page).
+    val openGoogleTts = {
+        val id = "com.google.android.tts"
+        fun view(uri: String) = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(uri))
+            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatching { context.startActivity(view("market://details?id=$id")) }
+            .onFailure { runCatching { context.startActivity(view("https://play.google.com/store/apps/details?id=$id")) } }
+        Unit
+    }
     SettingsScaffold(stringResource(R.string.settings_voice), onBack) { topRow ->
         Spacer(Modifier.height(4.dp))
         // The master choice: persisted, and the in-nav speaker button steps the SAME state (issue
@@ -163,6 +172,9 @@ internal fun VoiceSettingsScreen(vm: MapViewModel, onBack: () -> Unit, openLibra
             // still loading - render nothing
         } else if (engineList.isEmpty()) {
             Hint(stringResource(R.string.settings_voice_none_hint))
+            androidx.compose.foundation.layout.Row(Modifier.padding(horizontal = 16.dp)) {
+                FilledTonalButton(onClick = openGoogleTts) { Text(stringResource(R.string.settings_voice_get_google_engine), maxLines = 1) }
+            }
         } else {
             SettingsGroup {
             engineList.forEachIndexed { i, e ->
@@ -196,6 +208,9 @@ internal fun VoiceSettingsScreen(vm: MapViewModel, onBack: () -> Unit, openLibra
                         }
                     },
                 ) { Text(stringResource(R.string.settings_voice_system_settings), maxLines = 1) }
+                if (engineList.none { it.packageName == "com.google.android.tts" }) {
+                    FilledTonalButton(onClick = openGoogleTts) { Text(stringResource(R.string.settings_voice_get_google_engine), maxLines = 1) }
+                }
             }
             Hint(stringResource(R.string.settings_voice_test_hint))
             // Guidance volume (issue #245): tiers, not a slider - the useful range is small and
@@ -230,6 +245,34 @@ internal fun VoiceSettingsScreen(vm: MapViewModel, onBack: () -> Unit, openLibra
                 }
             }
             Hint(stringResource(R.string.settings_voice_volume_hint))
+            // Pitch: only the Vela voice (a system voice has its own pitch in the phone's settings).
+            if (state.selectedEngine?.packageName?.startsWith("vela.") == true) {
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    stringResource(R.string.settings_voice_pitch),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 4.dp),
+                )
+                var voicePitch by remember { mutableStateOf(volPrefs.getFloat("voice_pitch", 1.0f)) }
+                @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+                androidx.compose.foundation.layout.FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(
+                        1.0f to stringResource(R.string.settings_voice_pitch_default),
+                        0.92f to stringResource(R.string.settings_voice_pitch_low),
+                        0.85f to stringResource(R.string.settings_voice_pitch_lower),
+                        0.78f to stringResource(R.string.settings_voice_pitch_lowest),
+                    ).forEach { (v, label) ->
+                        FilterChip(
+                            selected = voicePitch == v,
+                            onClick = { voicePitch = v; volPrefs.edit().putFloat("voice_pitch", v).apply(); vm.testVoice() },
+                            label = { Text(label) },
+                            shape = androidx.compose.foundation.shape.CircleShape,
+                            modifier = Modifier.dpadHighlight(androidx.compose.foundation.shape.CircleShape),
+                        )
+                    }
+                }
+                Hint(stringResource(R.string.settings_voice_pitch_hint))
+            }
             }
         }
 

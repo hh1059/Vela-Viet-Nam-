@@ -119,6 +119,13 @@ class PiperSynth @Inject constructor(
         context.getSharedPreferences("vela_settings", android.content.Context.MODE_PRIVATE)
             .getFloat("voice_speed", calibration.current().defaultVoiceSpeed).coerceIn(0.5f, 2.0f)
 
+    /** The user's voice-pitch factor (Settings > Voice, "Độ trầm"): 1.0 = the model's own pitch, below 1
+     *  = deeper. Applied by playing the audio at a lower sample rate and asking the model for
+     *  speech faster by the same factor, so the voice is deeper but not slower. */
+    private fun pitch(): Float =
+        context.getSharedPreferences("vela_settings", android.content.Context.MODE_PRIVATE)
+            .getFloat("voice_pitch", 1.0f).coerceIn(0.7f, 1.2f)
+
     /** The Guidance volume setting (Settings > Voice, issue #245): 0.6 softer, 1 normal, 1.6
      *  louder, 2.2 loudest. [VoiceLevel] turns it into the gain for this voice. */
     private fun volume(): Float =
@@ -519,8 +526,9 @@ class PiperSynth @Inject constructor(
      *  on this voice (see EnNavStrings.arrived). */
     private fun render(engine: OfflineTts, frag: String, sid: Int, spd: Float): Pair<FloatArray, Int> {
         val fragText = if (frag.lastOrNull()?.isLetterOrDigit() == true) "$frag;" else frag
-        val a = engine.generate(text = fragText, sid = sid, speed = spd)
-        return a.samples to a.sampleRate
+        val p = pitch()
+        val a = engine.generate(text = fragText, sid = sid, speed = spd / p)
+        return a.samples to (a.sampleRate * p).toInt()
     }
 
     /** Plays queued audio until [END], on [sayer]; returns the frames written. Writes in
@@ -690,7 +698,7 @@ class PiperSynth @Inject constructor(
     // A phrase's first letter is not part of its key: after "In 500 feet," English says "turn
     // right onto Elm Street" (NavStrings.inThen), and the near line "Turn right onto Elm Street",
     // which the voice says the same way and plays from the same stored phrase.
-    private fun pieceKey(frag: String, sid: Int, spd: Float) = "$loadedVoiceId|$sid|$spd|${frag.replaceFirstChar { it.lowercaseChar() }}"
+    private fun pieceKey(frag: String, sid: Int, spd: Float) = "$loadedVoiceId|$sid|$spd|p${pitch()}|${frag.replaceFirstChar { it.lowercaseChar() }}"
 
     /** A stored phrase as fresh float audio (feeding levels it in place); marks it used. */
     private fun storedPiece(key: String): Pair<FloatArray, Int>? {

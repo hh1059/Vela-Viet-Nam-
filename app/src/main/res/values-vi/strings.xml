@@ -1149,6 +1149,13 @@
     <string name="settings_voice_volume_louder">To hơn</string>
     <string name="settings_voice_volume_loudest">To nhất</string>
     <string name="settings_voice_volume_hint">Độ lớn của chỉ dẫn bằng giọng nói so với phương tiện của bạn, với giọng Vela hoặc giọng từ điện thoại.</string>
+    <string name="settings_voice_get_google_engine">Cài engine giọng nói Google</string>
+    <string name="settings_voice_pitch">Độ trầm của giọng</string>
+    <string name="settings_voice_pitch_default">Mặc định</string>
+    <string name="settings_voice_pitch_low">Trầm nhẹ</string>
+    <string name="settings_voice_pitch_lower">Trầm</string>
+    <string name="settings_voice_pitch_lowest">Rất trầm</string>
+    <string name="settings_voice_pitch_hint">Làm giọng Vela trầm hơn nếu nghe bị the thé. Tốc độ đọc giữ nguyên.</string>
     <string name="place_avoid_not_honored">Các lộ trình này vẫn có thể đi qua trạm thu phí, đường cao tốc hoặc phà: không thể kết nối Google để tìm đường tránh chúng, và trình dẫn đường mở cũng không làm được. Trong khu vực đã tải, Vela tránh chúng khi ngoại tuyến.</string>
     <string name="settings_lists_export_hint">Sao lưu danh sách của bạn vào một tệp, hoặc khôi phục trên thiết bị khác. Nhập cũng nhận danh sách từ thư mục Đã lưu của Google Takeout (mỗi danh sách một tệp CSV); mỗi địa điểm trong đó được tra cứu, nên cần có kết nối.</string>
     <string name="settings_backup_title">Sao lưu cài đặt</string>
