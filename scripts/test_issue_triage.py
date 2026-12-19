@@ -134,7 +134,7 @@ class TestVersionProblem(Base):
 
     def test_team_and_other_kinds_left_alone(self):
         fake = self.use(FakeApi())
-        self.assertIsNone(it.version_problem(issue(version="latest", login="PimpinPumpkin")))
+        self.assertIsNone(it.version_problem(issue(version="latest", login=it.REPO.split("/")[0])))
         self.assertIsNone(it.version_problem(issue(version="latest", assoc="COLLABORATOR")))
         self.assertIsNone(it.version_problem(issue(version="latest", labels=("question",))))
         self.assertEqual(fake.calls, [])
